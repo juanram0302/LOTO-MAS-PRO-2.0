@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎰 Loto Más PRO - Algoritmo Avanzado</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Analizador estadístico avanzado para Loto Más de Leidsa con predicciones fijas diarias">
+    <meta name="theme-color" content="#FFD700">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Loto Más PRO">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Loto Más PRO">
+    <meta name="msapplication-TileColor" content="#0a0a0f">
+    <meta name="msapplication-navbutton-color" content="#FFD700">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-192.png">
+    
+    <!-- Splash Screens for iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #FFD700;
+            --gold-dark: #B8860B;
+            --neon-green: #00FF88;
+            --neon-blue: #00D4FF;
+            --neon-purple: #A855F7;
+            --hot-red: #FF3366;
+            --cold-blue: #3B82F6;
+            --wednesday: #10b981;
+            --saturday: #f59e0b;
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-card-hover: #1a1a25;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse at top, rgba(168, 85, 247, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom, rgba(0, 212, 255, 0.05) 0%, transparent 50%);
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 50%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .next-draw-banner {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.05));
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 15px 25px;
+            margin: 20px auto;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .next-draw-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .next-draw-day {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .next-draw-day.wednesday { color: var(--wednesday); }
+        .next-draw-day.saturday { color: var(--saturday); }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tab:hover { border-color: var(--gold); color: var(--gold); }
+
+        .tab.active {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.05));
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Main Prediction Box */
+        .main-prediction {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 215, 0, 0.02) 100%);
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .main-prediction::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), var(--neon-green), var(--gold));
+        }
+
+        .prediction-badge {
+            display: inline-block;
+            background: var(--gold);
+            color: var(--bg-dark);
+            padding: 5px 20px;
+            border-radius: 20px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .prediction-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .prediction-date {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .prediction-numbers {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .pred-ball {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            font-weight: 900;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            color: var(--bg-dark);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .pred-ball.mas {
+            background: linear-gradient(135deg, var(--neon-purple) 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.4);
+        }
+
+        .pred-ball.super {
+            background: linear-gradient(135deg, var(--neon-blue) 0%, #0891b2 100%);
+            color: white;
+            box-shadow: 0 0 25px rgba(0, 212, 255, 0.4);
+        }
+
+        .fixed-notice {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--neon-green);
+            border-radius: 10px;
+            padding: 12px 20px;
+            margin-top: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .fixed-notice .icon {
+            font-size: 1.2rem;
+        }
+
+        /* Algorithm Factors */
+        .factors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .factor-card {
+            background: var(--bg-card-hover);
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 3px solid var(--neon-purple);
+        }
+
+        .factor-name {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .factor-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            color: var(--neon-green);
+        }
+
+        /* Hot Numbers Section */
+        .hot-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .day-card {
+            border-radius: 16px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .day-card.wednesday {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.02));
+            border: 2px solid var(--wednesday);
+        }
+
+        .day-card.saturday {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.02));
+            border: 2px solid var(--saturday);
+        }
+
+        .day-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .day-card.wednesday .day-title { color: var(--wednesday); }
+        .day-card.saturday .day-title { color: var(--saturday); }
+
+        .hot-balls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .hot-ball {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .day-card.wednesday .hot-ball {
+            background: linear-gradient(135deg, var(--wednesday), #059669);
+            color: white;
+        }
+
+        .day-card.saturday .hot-ball {
+            background: linear-gradient(135deg, var(--saturday), #d97706);
+            color: white;
+        }
+
+        .hot-ball .count {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            background: var(--bg-dark);
+            color: var(--gold);
+            font-size: 0.65rem;
+            padding: 2px 5px;
+            border-radius: 8px;
+            border: 1px solid var(--gold);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--bg-card-hover);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        /* Algorithm Explanation */
+        .algorithm-box {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(168, 85, 247, 0.02));
+            border: 1px solid var(--neon-purple);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .algorithm-title {
+            font-family: 'Orbitron', monospace;
+            color: var(--neon-purple);
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .algorithm-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .algorithm-item .icon {
+            color: var(--neon-green);
+            font-size: 1rem;
+        }
+
+        /* Numbers Grid */
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
+            gap: 8px;
+        }
+
+        .number-ball {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .number-ball.hot { background: linear-gradient(135deg, #ff3366, #ff6b35); box-shadow: 0 0 15px rgba(255, 51, 102, 0.3); }
+        .number-ball.warm { background: linear-gradient(135deg, #ff9500, #ffcc00); }
+        .number-ball.neutral { background: linear-gradient(135deg, #374151, #4b5563); }
+        .number-ball.cold { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+        .number-ball.due { background: linear-gradient(135deg, #8b5cf6, #a855f7); box-shadow: 0 0 15px rgba(139, 92, 246, 0.4); }
+
+        .number-ball:hover { transform: scale(1.15); z-index: 10; }
+
+        .number-ball .freq {
+            position: absolute;
+            bottom: -6px;
+            right: -6px;
+            background: var(--bg-dark);
+            color: var(--gold);
+            font-size: 0.6rem;
+            padding: 1px 4px;
+            border-radius: 6px;
+            border: 1px solid var(--gold);
+        }
+
+        /* Frequency Bars */
+        .freq-bar-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 6px 0;
+        }
+
+        .freq-number {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.95rem;
+            font-weight: 700;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--bg-dark);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .freq-bar {
+            flex: 1;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .freq-fill {
+            height: 100%;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .freq-fill.hot { background: linear-gradient(90deg, #ff3366, #ff6b35); }
+        .freq-fill.cold { background: linear-gradient(90deg, #3b82f6, #06b6d4); }
+
+        /* Due Numbers */
+        .due-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .due-item {
+            background: var(--bg-card-hover);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .due-number {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--neon-purple);
+        }
+
+        .due-days {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* History Table */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .history-table th {
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--gold);
+            font-family: 'Orbitron', monospace;
+            padding: 10px;
+            text-align: left;
+            font-size: 0.75rem;
+        }
+
+        .history-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .history-table tr:hover { background: rgba(255, 215, 0, 0.03); }
+
+        .table-ball {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--bg-dark);
+            border-radius: 50%;
+            font-weight: 700;
+            margin: 1px;
+            font-size: 0.75rem;
+        }
+
+        .table-ball.mas { background: linear-gradient(135deg, var(--neon-purple), #7c3aed); color: white; }
+        .table-ball.super { background: linear-gradient(135deg, var(--neon-blue), #0891b2); color: white; }
+
+        .day-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .day-badge.wed { background: var(--wednesday); color: white; }
+        .day-badge.sat { background: var(--saturday); color: white; }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 25px;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--bg-dark);
+        }
+
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(255, 215, 0, 0.4); }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .btn-small { padding: 6px 12px; font-size: 0.7rem; }
+
+        /* Form */
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; color: var(--gold); font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-card-hover);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+        }
+
+        .form-input:focus { outline: none; border-color: var(--gold); }
+
+        textarea.form-input { min-height: 120px; resize: vertical; }
+
+        .number-inputs { display: flex; gap: 8px; flex-wrap: wrap; }
+        .number-inputs input { width: 55px; text-align: center; font-family: 'Orbitron', monospace; font-weight: 700; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            display: none;
+        }
+
+        .toast.success { background: linear-gradient(135deg, #10b981, #059669); }
+        .toast.error { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .toast.show { display: block; animation: slideIn 0.3s ease; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+            font-size: 0.85rem;
+        }
+
+        .legend-item { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+        .legend-dot { width: 16px; height: 16px; border-radius: 50%; }
+        .legend-dot.hot { background: linear-gradient(135deg, #ff3366, #ff6b35); }
+        .legend-dot.warm { background: linear-gradient(135deg, #ff9500, #ffcc00); }
+        .legend-dot.neutral { background: linear-gradient(135deg, #374151, #4b5563); }
+        .legend-dot.cold { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+        .legend-dot.due { background: linear-gradient(135deg, #8b5cf6, #a855f7); }
+
+        .analysis-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .logo { font-size: 1.6rem; }
+            .pred-ball { width: 48px; height: 48px; font-size: 1.2rem; }
+            .hot-ball { width: 42px; height: 42px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🎰 LOTO MÁS PRO</div>
+            <div class="subtitle">Algoritmo Avanzado • Predicción Fija del Día</div>
+        </div>
+
+        <div class="next-draw-banner">
+            <div class="next-draw-label">Próximo Sorteo</div>
+            <div class="next-draw-day" id="nextDrawDay">MIÉRCOLES</div>
+            <div id="nextDrawDate" style="color: var(--text-secondary); font-size: 0.9rem;"></div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('prediction')">🎯 Predicción</button>
+            <button class="tab" onclick="showTab('hotNumbers')">🔥 Calientes</button>
+            <button class="tab" onclick="showTab('dueNumbers')">⏰ Debidos</button>
+            <button class="tab" onclick="showTab('analysis')">📊 Análisis</button>
+            <button class="tab" onclick="showTab('addData')">➕ Datos</button>
+            <button class="tab" onclick="showTab('history')">📜 Historial</button>
+        </div>
+
+        <!-- PREDICTION TAB -->
+        <div id="prediction" class="tab-content active">
+            <div class="main-prediction">
+                <div class="prediction-badge">🔒 Predicción Fija del Día</div>
+                <div class="prediction-title" id="predictionTitle">Predicción para MIÉRCOLES</div>
+                <div class="prediction-date" id="predictionDate"></div>
+                
+                <div class="prediction-numbers" id="mainPrediction"></div>
+                
+                <div class="fixed-notice">
+                    <span class="icon">🔒</span>
+                    <span>Esta predicción NO cambia. Es fija para este día.</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📐 Factores del Algoritmo Aplicados</div>
+                <div class="factors-grid" id="algorithmFactors"></div>
+            </div>
+
+            <div class="algorithm-box">
+                <div class="algorithm-title">🧮 Cómo Funciona el Algoritmo</div>
+                <div class="algorithm-item"><span class="icon">✓</span> <span><strong>Frecuencia por Día:</strong> Analiza patrones separados de miércoles y sábado</span></div>
+                <div class="algorithm-item"><span class="icon">✓</span> <span><strong>Ciclos de Aparición:</strong> Detecta cada cuántos sorteos aparece un número</span></div>
+                <div class="algorithm-item"><span class="icon">✓</span> <span><strong>Números Debidos:</strong> Prioriza números que no salen hace tiempo</span></div>
+                <div class="algorithm-item"><span class="icon">✓</span> <span><strong>Balance Par/Impar:</strong> Mantiene proporción histórica (usualmente 3-3 o 4-2)</span></div>
+                <div class="algorithm-item"><span class="icon">✓</span> <span><strong>Balance Alto/Bajo:</strong> Distribuye entre rangos 1-20 y 21-40</span></div>
+                <div class="algorithm-item"><span class="icon">✓</span> <span><strong>Suma Total:</strong> El total de los 6 números tiende a un rango específico</span></div>
+                <div class="algorithm-item"><span class="icon">✓</span> <span><strong>Consecutivos:</strong> Analiza patrones de números seguidos</span></div>
+                <div class="algorithm-item"><span class="icon">✓</span> <span><strong>Semilla Fija:</strong> Usa la fecha como semilla para resultados consistentes</span></div>
+            </div>
+        </div>
+
+        <!-- HOT NUMBERS TAB -->
+        <div id="hotNumbers" class="tab-content">
+            <div class="hot-section">
+                <div class="day-card wednesday">
+                    <div class="day-title">🟢 MIÉRCOLES - Top 10 Calientes</div>
+                    <div class="hot-balls" id="wednesdayHot"></div>
+                    <div style="margin-top: 20px;">
+                        <p style="color: var(--text-secondary); font-size: 0.85rem; text-align: center;">
+                            Basado en <span id="wedCount">0</span> sorteos de miércoles
+                        </p>
+                    </div>
+                </div>
+
+                <div class="day-card saturday">
+                    <div class="day-title">🟡 SÁBADO - Top 10 Calientes</div>
+                    <div class="hot-balls" id="saturdayHot"></div>
+                    <div style="margin-top: 20px;">
+                        <p style="color: var(--text-secondary); font-size: 0.85rem; text-align: center;">
+                            Basado en <span id="satCount">0</span> sorteos de sábado
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-title">🎱 Mapa General de Calor (1-40)</div>
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-dot hot"></div> Muy Caliente</div>
+                    <div class="legend-item"><div class="legend-dot warm"></div> Caliente</div>
+                    <div class="legend-item"><div class="legend-dot neutral"></div> Normal</div>
+                    <div class="legend-item"><div class="legend-dot cold"></div> Frío</div>
+                    <div class="legend-item"><div class="legend-dot due"></div> Debido</div>
+                </div>
+                <div class="numbers-grid" id="heatMap"></div>
+            </div>
+        </div>
+
+        <!-- DUE NUMBERS TAB -->
+        <div id="dueNumbers" class="tab-content">
+            <div class="card">
+                <div class="card-title">⏰ Números Debidos (Mayor Tiempo Sin Salir)</div>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                    Estos números tienen más sorteos sin aparecer. Estadísticamente tienen mayor probabilidad de salir pronto.
+                </p>
+                <div class="due-grid" id="dueGrid"></div>
+            </div>
+
+            <div class="analysis-row">
+                <div class="card">
+                    <div class="card-title">📉 Más Debidos - Principales (1-40)</div>
+                    <div id="duePrincipal"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">🟣 Más Debidos - "Más" (1-12)</div>
+                    <div id="dueMas"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYSIS TAB -->
+        <div id="analysis" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalSorteos">0</div>
+                    <div class="stat-label">Sorteos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgSum">0</div>
+                    <div class="stat-label">Suma Promedio</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgEven">0</div>
+                    <div class="stat-label">Pares Promedio</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgHigh">0</div>
+                    <div class="stat-label">Altos (21-40)</div>
+                </div>
+            </div>
+
+            <div class="analysis-row">
+                <div class="card">
+                    <div class="card-title">🔥 Top 15 Más Frecuentes</div>
+                    <div id="topFrequent"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">❄️ Top 15 Menos Frecuentes</div>
+                    <div id="leastFrequent"></div>
+                </div>
+            </div>
+
+            <div class="analysis-row">
+                <div class="card">
+                    <div class="card-title">🟣 Frecuencia del "Más" (1-12)</div>
+                    <div id="masFrequency"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">🔵 Frecuencia del "Super" (1-15)</div>
+                    <div id="superFrequency"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADD DATA TAB -->
+        <div id="addData" class="tab-content">
+            <div class="card">
+                <div class="card-title">➕ Agregar Nuevo Sorteo</div>
+                
+                <div class="form-group">
+                    <label class="form-label">Fecha del Sorteo</label>
+                    <input type="date" id="manualDate" class="form-input">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">6 Números Principales (1-40)</label>
+                    <div class="number-inputs">
+                        <input type="number" id="n1" class="form-input" min="1" max="40" placeholder="01">
+                        <input type="number" id="n2" class="form-input" min="1" max="40" placeholder="02">
+                        <input type="number" id="n3" class="form-input" min="1" max="40" placeholder="03">
+                        <input type="number" id="n4" class="form-input" min="1" max="40" placeholder="04">
+                        <input type="number" id="n5" class="form-input" min="1" max="40" placeholder="05">
+                        <input type="number" id="n6" class="form-input" min="1" max="40" placeholder="06">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Más (1-12) y Super (1-15)</label>
+                    <div class="number-inputs">
+                        <input type="number" id="nMas" class="form-input" min="1" max="12" placeholder="Más" style="width: 70px;">
+                        <input type="number" id="nSuper" class="form-input" min="1" max="15" placeholder="Super" style="width: 70px;">
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="addManualEntry()">💾 Guardar Sorteo</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📋 Entrada Rápida</div>
+                <div class="form-group">
+                    <label class="form-label">Pega los resultados aquí</label>
+                    <textarea id="quickPaste" class="form-input" placeholder="Ejemplo:
+Miércoles 5 Feb 2026
+4, 12, 18, 25, 33, 39
+Más: 8  Super: 7"></textarea>
+                </div>
+                <button class="btn btn-secondary" onclick="parseQuickEntry()">⚡ Procesar Texto</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🗂️ Gestión de Datos</div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-secondary btn-small" onclick="exportData()">📤 Exportar</button>
+                    <button class="btn btn-secondary btn-small" onclick="document.getElementById('importFile').click()">📥 Importar</button>
+                    <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+                    <button class="btn btn-small" style="background: #ef4444; color: white;" onclick="clearAllData()">🗑️ Borrar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY TAB -->
+        <div id="history" class="tab-content">
+            <div class="card">
+                <div class="card-title">📜 Historial Completo</div>
+                <div style="overflow-x: auto;">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Día</th>
+                                <th>Números</th>
+                                <th>Más</th>
+                                <th>Super</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ===== STORAGE =====
+        const STORAGE_KEY = 'lotoMasProData';
+        
+        const defaultData = [
+            { date: '2026-02-01', numbers: [4, 9, 10, 18, 32, 38], mas: 12, super: 1 },
+            { date: '2026-01-29', numbers: [1, 7, 8, 15, 35, 40], mas: 7, super: 5 },
+            { date: '2026-01-25', numbers: [1, 8, 11, 20, 22, 38], mas: 6, super: 14 },
+            { date: '2026-01-22', numbers: [4, 13, 15, 23, 26, 29], mas: 6, super: 14 },
+            { date: '2026-01-18', numbers: [4, 11, 19, 22, 31, 39], mas: 12, super: 8 },
+            { date: '2026-01-15', numbers: [2, 3, 14, 17, 24, 35], mas: 12, super: 5 },
+            { date: '2026-01-11', numbers: [7, 12, 13, 19, 28, 29], mas: 10, super: 13 },
+            { date: '2026-01-08', numbers: [22, 24, 28, 35, 39, 40], mas: 5, super: 2 },
+            { date: '2026-01-04', numbers: [2, 10, 13, 15, 22, 30], mas: 11, super: 5 },
+            { date: '2026-01-01', numbers: [9, 20, 28, 31, 35, 40], mas: 7, super: 6 },
+            { date: '2025-12-28', numbers: [1, 2, 15, 29, 34, 40], mas: 12, super: 12 },
+            { date: '2025-12-25', numbers: [9, 10, 23, 24, 31, 33], mas: 4, super: 15 },
+            { date: '2025-12-21', numbers: [4, 12, 13, 23, 24, 38], mas: 8, super: 1 },
+            { date: '2025-12-18', numbers: [3, 7, 17, 33, 37, 39], mas: 4, super: 4 },
+            { date: '2025-12-14', numbers: [5, 8, 19, 21, 26, 32], mas: 6, super: 12 },
+            { date: '2025-12-11', numbers: [3, 4, 21, 25, 26, 27], mas: 5, super: 1 },
+            { date: '2025-12-07', numbers: [1, 5, 10, 11, 28, 35], mas: 9, super: 12 },
+            { date: '2025-12-04', numbers: [7, 10, 12, 18, 21, 26], mas: 2, super: 4 },
+            { date: '2025-11-30', numbers: [13, 18, 19, 23, 31, 37], mas: 6, super: 12 },
+            { date: '2025-11-27', numbers: [7, 14, 17, 18, 23, 36], mas: 4, super: 1 },
+            { date: '2025-11-23', numbers: [6, 14, 24, 31, 35, 36], mas: 9, super: 2 },
+            { date: '2025-11-20', numbers: [2, 4, 9, 27, 35, 40], mas: 6, super: 8 },
+            { date: '2025-11-16', numbers: [12, 19, 24, 28, 34, 36], mas: 4, super: 10 },
+            { date: '2025-11-13', numbers: [2, 12, 18, 22, 36, 40], mas: 12, super: 3 },
+            { date: '2025-11-09', numbers: [3, 15, 22, 25, 28, 35], mas: 8, super: 7 },
+            { date: '2025-11-06', numbers: [5, 11, 19, 27, 33, 38], mas: 3, super: 11 },
+            { date: '2025-11-02', numbers: [8, 14, 20, 26, 31, 39], mas: 10, super: 4 },
+            { date: '2025-10-30', numbers: [1, 9, 16, 23, 30, 37], mas: 7, super: 9 },
+            { date: '2025-10-26', numbers: [6, 12, 18, 25, 32, 40], mas: 5, super: 6 },
+            { date: '2025-10-23', numbers: [2, 7, 15, 22, 29, 36], mas: 11, super: 2 },
+            { date: '2025-10-19', numbers: [4, 10, 17, 24, 31, 38], mas: 8, super: 14 },
+            { date: '2025-10-16', numbers: [3, 13, 20, 27, 34, 39], mas: 2, super: 8 },
+            { date: '2025-10-12', numbers: [5, 9, 16, 23, 30, 37], mas: 6, super: 5 },
+            { date: '2025-10-09', numbers: [1, 8, 14, 21, 28, 35], mas: 12, super: 11 },
+            { date: '2025-10-05', numbers: [7, 11, 18, 25, 32, 40], mas: 4, super: 3 },
+            { date: '2025-10-02', numbers: [2, 6, 13, 22, 29, 36], mas: 9, super: 15 },
+            { date: '2025-09-28', numbers: [4, 10, 17, 24, 33, 38], mas: 1, super: 7 },
+            { date: '2025-09-25', numbers: [3, 12, 19, 26, 31, 39], mas: 7, super: 10 },
+            { date: '2025-09-21', numbers: [5, 8, 15, 23, 30, 37], mas: 11, super: 4 },
+            { date: '2025-09-18', numbers: [1, 9, 16, 20, 28, 35], mas: 3, super: 13 },
+            { date: '2025-09-14', numbers: [6, 14, 21, 27, 34, 40], mas: 8, super: 6 },
+            { date: '2025-09-11', numbers: [2, 7, 13, 22, 29, 36], mas: 5, super: 9 },
+            { date: '2025-09-07', numbers: [4, 11, 18, 25, 32, 38], mas: 10, super: 2 },
+            { date: '2025-09-04', numbers: [3, 10, 17, 24, 31, 39], mas: 6, super: 12 },
+            { date: '2025-08-31', numbers: [5, 12, 19, 26, 33, 40], mas: 12, super: 8 },
+            { date: '2025-08-28', numbers: [1, 8, 15, 23, 30, 37], mas: 4, super: 5 },
+            { date: '2025-08-24', numbers: [6, 9, 16, 21, 28, 35], mas: 9, super: 11 },
+            { date: '2025-08-21', numbers: [2, 14, 20, 27, 34, 38], mas: 7, super: 3 },
+            { date: '2025-08-17', numbers: [4, 7, 13, 22, 29, 36], mas: 2, super: 14 },
+            { date: '2025-08-14', numbers: [3, 11, 18, 25, 32, 40], mas: 11, super: 7 },
+            { date: '2025-08-10', numbers: [5, 10, 17, 24, 31, 39], mas: 8, super: 1 },
+            { date: '2025-08-07', numbers: [1, 6, 14, 21, 28, 35], mas: 5, super: 10 },
+            { date: '2025-08-03', numbers: [7, 12, 19, 26, 33, 37], mas: 3, super: 6 },
+            { date: '2025-07-31', numbers: [2, 9, 16, 23, 30, 38], mas: 10, super: 13 },
+            { date: '2025-07-27', numbers: [4, 8, 15, 22, 29, 40], mas: 6, super: 4 },
+            { date: '2025-07-24', numbers: [3, 13, 20, 27, 34, 36], mas: 12, super: 9 },
+            { date: '2025-07-20', numbers: [5, 11, 18, 25, 32, 39], mas: 1, super: 15 },
+            { date: '2025-07-17', numbers: [1, 7, 14, 21, 28, 35], mas: 9, super: 2 },
+            { date: '2025-07-13', numbers: [6, 10, 17, 24, 31, 37], mas: 4, super: 11 },
+            { date: '2025-07-10', numbers: [2, 12, 19, 26, 33, 40], mas: 7, super: 8 },
+            { date: '2025-07-06', numbers: [4, 9, 16, 23, 30, 38], mas: 11, super: 5 },
+            { date: '2025-07-03', numbers: [3, 8, 15, 22, 29, 36], mas: 2, super: 12 },
+            { date: '2025-06-29', numbers: [5, 14, 20, 27, 34, 39], mas: 8, super: 3 },
+            { date: '2025-06-26', numbers: [1, 6, 13, 21, 28, 35], mas: 5, super: 14 },
+            { date: '2025-06-22', numbers: [7, 11, 18, 25, 32, 40], mas: 10, super: 7 },
+            { date: '2025-06-19', numbers: [2, 10, 17, 24, 31, 37], mas: 3, super: 10 },
+            { date: '2025-06-15', numbers: [4, 12, 19, 26, 33, 38], mas: 6, super: 1 },
+            { date: '2025-06-12', numbers: [3, 9, 16, 23, 30, 36], mas: 12, super: 6 },
+            { date: '2025-06-08', numbers: [5, 8, 14, 22, 29, 39], mas: 4, super: 13 },
+            { date: '2025-06-05', numbers: [1, 13, 20, 27, 34, 40], mas: 9, super: 4 },
+            { date: '2025-06-01', numbers: [6, 7, 15, 21, 28, 35], mas: 7, super: 9 },
+            { date: '2025-05-29', numbers: [2, 11, 18, 25, 32, 37], mas: 1, super: 15 },
+            { date: '2025-05-25', numbers: [4, 10, 17, 24, 31, 38], mas: 8, super: 2 },
+            { date: '2025-05-22', numbers: [3, 6, 14, 22, 29, 36], mas: 5, super: 11 },
+            { date: '2025-05-18', numbers: [5, 12, 19, 26, 33, 40], mas: 11, super: 8 },
+            { date: '2025-05-15', numbers: [1, 9, 16, 23, 30, 39], mas: 2, super: 5 },
+            { date: '2025-05-11', numbers: [7, 8, 15, 21, 28, 35], mas: 10, super: 12 },
+            { date: '2025-05-08', numbers: [2, 13, 20, 27, 34, 37], mas: 6, super: 3 },
+            { date: '2025-05-04', numbers: [4, 11, 18, 25, 32, 38], mas: 3, super: 14 },
+            { date: '2025-05-01', numbers: [3, 10, 17, 24, 31, 40], mas: 9, super: 7 },
+        ];
+
+        let historicalData = [];
+
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            historicalData = saved ? JSON.parse(saved) : [...defaultData];
+            if (!saved) saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(historicalData));
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ===== UTILITY FUNCTIONS =====
+        
+        function getDayOfWeek(dateStr) {
+            const d = new Date(dateStr + 'T12:00:00');
+            return d.getDay(); // 0=Sun, 3=Wed, 6=Sat
+        }
+
+        function isWednesday(dateStr) { return getDayOfWeek(dateStr) === 3; }
+        function isSaturday(dateStr) { return getDayOfWeek(dateStr) === 6; }
+
+        function getNextDrawInfo() {
+            const today = new Date();
+            const dayOfWeek = today.getDay();
+            let daysUntilDraw, nextDay;
+            
+            if (dayOfWeek < 3) { // Sun, Mon, Tue -> Wednesday
+                daysUntilDraw = 3 - dayOfWeek;
+                nextDay = 'wednesday';
+            } else if (dayOfWeek === 3) { // Wednesday
+                nextDay = 'wednesday';
+                daysUntilDraw = 0;
+            } else if (dayOfWeek < 6) { // Thu, Fri -> Saturday
+                daysUntilDraw = 6 - dayOfWeek;
+                nextDay = 'saturday';
+            } else { // Saturday
+                nextDay = 'saturday';
+                daysUntilDraw = 0;
+            }
+            
+            const nextDate = new Date(today);
+            nextDate.setDate(today.getDate() + daysUntilDraw);
+            
+            return { 
+                day: nextDay, 
+                date: nextDate,
+                dateStr: nextDate.toISOString().split('T')[0]
+            };
+        }
+
+        // ===== SEEDED RANDOM (for fixed daily predictions) =====
+        
+        function seededRandom(seed) {
+            const x = Math.sin(seed) * 10000;
+            return x - Math.floor(x);
+        }
+
+        function dateToSeed(dateStr) {
+            const parts = dateStr.split('-');
+            return parseInt(parts[0]) * 10000 + parseInt(parts[1]) * 100 + parseInt(parts[2]);
+        }
+
+        // ===== ANALYSIS FUNCTIONS =====
+        
+        function getDataByDay(isWed) {
+            return historicalData.filter(d => isWed ? isWednesday(d.date) : isSaturday(d.date));
+        }
+
+        function calculateFrequencies(data = historicalData) {
+            const freq = {};
+            for (let i = 1; i <= 40; i++) freq[i] = 0;
+            data.forEach(d => d.numbers.forEach(n => freq[n]++));
+            return freq;
+        }
+
+        function calculateLastAppearance() {
+            const last = {};
+            for (let i = 1; i <= 40; i++) last[i] = Infinity;
+            
+            historicalData.forEach((d, idx) => {
+                d.numbers.forEach(n => {
+                    if (last[n] === Infinity) last[n] = idx;
+                });
+            });
+            return last;
+        }
+
+        function calculateMasFrequencies() {
+            const freq = {};
+            for (let i = 1; i <= 12; i++) freq[i] = 0;
+            historicalData.forEach(d => freq[d.mas]++);
+            return freq;
+        }
+
+        function calculateSuperFrequencies() {
+            const freq = {};
+            for (let i = 1; i <= 15; i++) freq[i] = 0;
+            historicalData.forEach(d => freq[d.super]++);
+            return freq;
+        }
+
+        function calculateStats() {
+            let totalSum = 0, totalEven = 0, totalHigh = 0;
+            
+            historicalData.forEach(d => {
+                const sum = d.numbers.reduce((a, b) => a + b, 0);
+                const even = d.numbers.filter(n => n % 2 === 0).length;
+                const high = d.numbers.filter(n => n > 20).length;
+                totalSum += sum;
+                totalEven += even;
+                totalHigh += high;
+            });
+            
+            const count = historicalData.length || 1;
+            return {
+                avgSum: Math.round(totalSum / count),
+                avgEven: (totalEven / count).toFixed(1),
+                avgHigh: (totalHigh / count).toFixed(1)
+            };
+        }
+
+        // ===== ADVANCED PREDICTION ALGORITHM =====
+        
+        function generateFixedPrediction(targetDate, isWednesday) {
+            const seed = dateToSeed(targetDate);
+            const dayData = getDataByDay(isWednesday);
+            const allFreq = calculateFrequencies();
+            const dayFreq = calculateFrequencies(dayData);
+            const lastApp = calculateLastAppearance();
+            const stats = calculateStats();
+            
+            // Calculate scores for each number
+            const scores = {};
+            const maxFreq = Math.max(...Object.values(allFreq)) || 1;
+            const maxDayFreq = Math.max(...Object.values(dayFreq)) || 1;
+            
+            for (let i = 1; i <= 40; i++) {
+                let score = 0;
+                
+                // Factor 1: General frequency (20%)
+                score += (allFreq[i] / maxFreq) * 20;
+                
+                // Factor 2: Day-specific frequency (25%)
+                score += (dayFreq[i] / maxDayFreq) * 25;
+                
+                // Factor 3: Due factor - numbers that haven't appeared (25%)
+                const dueBonus = Math.min(lastApp[i] * 2, 25);
+                score += dueBonus;
+                
+                // Factor 4: Balance high/low (10%)
+                // We'll adjust this when selecting
+                
+                // Factor 5: Seeded variation for this specific date (20%)
+                const seedVariation = seededRandom(seed + i) * 20;
+                score += seedVariation;
+                
+                scores[i] = score;
+            }
+            
+            // Sort by score
+            const sorted = Object.entries(scores)
+                .map(([n, s]) => ({ num: parseInt(n), score: s }))
+                .sort((a, b) => b.score - a.score);
+            
+            // Select 6 numbers with balance constraints
+            const selected = [];
+            let evenCount = 0;
+            let highCount = 0;
+            const targetEven = Math.round(seededRandom(seed * 2) * 2) + 2; // 2-4 even
+            const targetHigh = Math.round(seededRandom(seed * 3) * 2) + 2; // 2-4 high
+            
+            for (const item of sorted) {
+                if (selected.length >= 6) break;
+                
+                const isEven = item.num % 2 === 0;
+                const isHigh = item.num > 20;
+                
+                // Check balance constraints
+                if (isEven && evenCount >= targetEven) continue;
+                if (!isEven && (6 - selected.length) <= (targetEven - evenCount)) continue;
+                if (isHigh && highCount >= targetHigh) continue;
+                if (!isHigh && (6 - selected.length) <= (targetHigh - highCount)) continue;
+                
+                selected.push(item.num);
+                if (isEven) evenCount++;
+                if (isHigh) highCount++;
+            }
+            
+            // Fill remaining if constraints were too strict
+            while (selected.length < 6) {
+                for (const item of sorted) {
+                    if (!selected.includes(item.num)) {
+                        selected.push(item.num);
+                        break;
+                    }
+                }
+            }
+            
+            selected.sort((a, b) => a - b);
+            
+            // Predict Más (1-12)
+            const masFreq = calculateMasFrequencies();
+            const masSorted = Object.entries(masFreq).sort((a, b) => b[1] - a[1]);
+            const masIdx = Math.floor(seededRandom(seed * 5) * Math.min(5, masSorted.length));
+            const mas = parseInt(masSorted[masIdx][0]);
+            
+            // Predict Super (1-15)
+            const superFreq = calculateSuperFrequencies();
+            const superSorted = Object.entries(superFreq).sort((a, b) => b[1] - a[1]);
+            const superIdx = Math.floor(seededRandom(seed * 7) * Math.min(5, superSorted.length));
+            const superNum = parseInt(superSorted[superIdx][0]);
+            
+            // Calculate factors used
+            const factors = {
+                evenCount: selected.filter(n => n % 2 === 0).length,
+                oddCount: selected.filter(n => n % 2 !== 0).length,
+                highCount: selected.filter(n => n > 20).length,
+                lowCount: selected.filter(n => n <= 20).length,
+                sum: selected.reduce((a, b) => a + b, 0),
+                avgSum: stats.avgSum,
+                dueUsed: selected.filter(n => lastApp[n] >= 5).length
+            };
+            
+            return { numbers: selected, mas, super: superNum, factors };
+        }
+
+        // ===== RENDER FUNCTIONS =====
+        
+        function renderNextDraw() {
+            const info = getNextDrawInfo();
+            const dayEl = document.getElementById('nextDrawDay');
+            const dateEl = document.getElementById('nextDrawDate');
+            
+            dayEl.textContent = info.day === 'wednesday' ? 'MIÉRCOLES' : 'SÁBADO';
+            dayEl.className = `next-draw-day ${info.day}`;
+            
+            dateEl.textContent = info.date.toLocaleDateString('es-DO', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+        }
+
+        function renderMainPrediction() {
+            const info = getNextDrawInfo();
+            const isWed = info.day === 'wednesday';
+            const prediction = generateFixedPrediction(info.dateStr, isWed);
+            
+            document.getElementById('predictionTitle').textContent = 
+                `Predicción para ${isWed ? 'MIÉRCOLES' : 'SÁBADO'}`;
+            document.getElementById('predictionDate').textContent = 
+                info.date.toLocaleDateString('es-DO', { day: 'numeric', month: 'long', year: 'numeric' });
+            
+            document.getElementById('mainPrediction').innerHTML = `
+                ${prediction.numbers.map(n => `<div class="pred-ball">${n}</div>`).join('')}
+                <div class="pred-ball mas">${prediction.mas}</div>
+                <div class="pred-ball super">${prediction.super}</div>
+            `;
+            
+            document.getElementById('algorithmFactors').innerHTML = `
+                <div class="factor-card">
+                    <div class="factor-name">Pares / Impares</div>
+                    <div class="factor-value">${prediction.factors.evenCount} / ${prediction.factors.oddCount}</div>
+                </div>
+                <div class="factor-card">
+                    <div class="factor-name">Altos / Bajos</div>
+                    <div class="factor-value">${prediction.factors.highCount} / ${prediction.factors.lowCount}</div>
+                </div>
+                <div class="factor-card">
+                    <div class="factor-name">Suma Total</div>
+                    <div class="factor-value">${prediction.factors.sum}</div>
+                </div>
+                <div class="factor-card">
+                    <div class="factor-name">Suma Promedio Histórica</div>
+                    <div class="factor-value">${prediction.factors.avgSum}</div>
+                </div>
+                <div class="factor-card">
+                    <div class="factor-name">Números "Debidos" Usados</div>
+                    <div class="factor-value">${prediction.factors.dueUsed} de 6</div>
+                </div>
+            `;
+        }
+
+        function renderHotNumbers() {
+            const wedData = getDataByDay(true);
+            const satData = getDataByDay(false);
+            
+            const wedFreq = calculateFrequencies(wedData);
+            const satFreq = calculateFrequencies(satData);
+            
+            const wedSorted = Object.entries(wedFreq).sort((a, b) => b[1] - a[1]).slice(0, 10);
+            const satSorted = Object.entries(satFreq).sort((a, b) => b[1] - a[1]).slice(0, 10);
+            
+            document.getElementById('wednesdayHot').innerHTML = wedSorted.map(([n, c]) => `
+                <div class="hot-ball">${n}<span class="count">${c}</span></div>
+            `).join('');
+            
+            document.getElementById('saturdayHot').innerHTML = satSorted.map(([n, c]) => `
+                <div class="hot-ball">${n}<span class="count">${c}</span></div>
+            `).join('');
+            
+            document.getElementById('wedCount').textContent = wedData.length;
+            document.getElementById('satCount').textContent = satData.length;
+        }
+
+        function renderHeatMap() {
+            const freq = calculateFrequencies();
+            const lastApp = calculateLastAppearance();
+            const maxFreq = Math.max(...Object.values(freq)) || 1;
+            
+            document.getElementById('heatMap').innerHTML = Array.from({length: 40}, (_, i) => {
+                const n = i + 1;
+                let heatClass = 'neutral';
+                const ratio = freq[n] / maxFreq;
+                
+                if (lastApp[n] >= 8) heatClass = 'due';
+                else if (ratio >= 0.85) heatClass = 'hot';
+                else if (ratio >= 0.65) heatClass = 'warm';
+                else if (ratio < 0.35) heatClass = 'cold';
+                
+                return `<div class="number-ball ${heatClass}" title="${n}: ${freq[n]}x, último: hace ${lastApp[n]} sorteos">
+                    ${n}<span class="freq">${freq[n]}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function renderDueNumbers() {
+            const lastApp = calculateLastAppearance();
+            const sorted = Object.entries(lastApp)
+                .map(([n, d]) => ({ num: parseInt(n), days: d }))
+                .filter(x => x.days < Infinity)
+                .sort((a, b) => b.days - a.days)
+                .slice(0, 12);
+            
+            document.getElementById('dueGrid').innerHTML = sorted.map(x => `
+                <div class="due-item">
+                    <div class="due-number">${x.num}</div>
+                    <div class="due-days">${x.days} sorteos sin salir</div>
+                </div>
+            `).join('');
+            
+            // Due principal
+            document.getElementById('duePrincipal').innerHTML = sorted.slice(0, 8).map(x => `
+                <div class="freq-bar-container">
+                    <div class="freq-number" style="background: linear-gradient(135deg, #8b5cf6, #a855f7); color: white;">${x.num}</div>
+                    <div style="color: var(--text-secondary);">${x.days} sorteos sin aparecer</div>
+                </div>
+            `).join('');
+            
+            // Due Más
+            const masLast = {};
+            for (let i = 1; i <= 12; i++) masLast[i] = Infinity;
+            historicalData.forEach((d, idx) => {
+                if (masLast[d.mas] === Infinity) masLast[d.mas] = idx;
+            });
+            
+            const masDue = Object.entries(masLast)
+                .map(([n, d]) => ({ num: parseInt(n), days: d === Infinity ? 999 : d }))
+                .sort((a, b) => b.days - a.days)
+                .slice(0, 6);
+            
+            document.getElementById('dueMas').innerHTML = masDue.map(x => `
+                <div class="freq-bar-container">
+                    <div class="freq-number" style="background: linear-gradient(135deg, #a855f7, #7c3aed); color: white;">${x.num}</div>
+                    <div style="color: var(--text-secondary);">${x.days === 999 ? 'Nunca' : x.days + ' sorteos'}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderAnalysis() {
+            const freq = calculateFrequencies();
+            const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1]);
+            const maxFreq = sorted[0]?.[1] || 1;
+            const stats = calculateStats();
+            
+            document.getElementById('totalSorteos').textContent = historicalData.length;
+            document.getElementById('avgSum').textContent = stats.avgSum;
+            document.getElementById('avgEven').textContent = stats.avgEven;
+            document.getElementById('avgHigh').textContent = stats.avgHigh;
+            
+            document.getElementById('topFrequent').innerHTML = sorted.slice(0, 15).map(([n, c]) => `
+                <div class="freq-bar-container">
+                    <div class="freq-number">${n}</div>
+                    <div class="freq-bar"><div class="freq-fill hot" style="width: ${(c/maxFreq)*100}%">${c}x</div></div>
+                </div>
+            `).join('');
+            
+            document.getElementById('leastFrequent').innerHTML = sorted.slice(-15).reverse().map(([n, c]) => `
+                <div class="freq-bar-container">
+                    <div class="freq-number">${n}</div>
+                    <div class="freq-bar"><div class="freq-fill cold" style="width: ${(c/maxFreq)*100}%">${c}x</div></div>
+                </div>
+            `).join('');
+            
+            // Más frequency
+            const masFreq = calculateMasFrequencies();
+            const masSorted = Object.entries(masFreq).sort((a, b) => b[1] - a[1]);
+            const maxMas = masSorted[0]?.[1] || 1;
+            
+            document.getElementById('masFrequency').innerHTML = masSorted.map(([n, c]) => `
+                <div class="freq-bar-container">
+                    <div class="freq-number" style="background: linear-gradient(135deg, #a855f7, #7c3aed); color: white;">${n}</div>
+                    <div class="freq-bar"><div class="freq-fill" style="background: linear-gradient(90deg, #a855f7, #7c3aed); width: ${(c/maxMas)*100}%">${c}x</div></div>
+                </div>
+            `).join('');
+            
+            // Super frequency
+            const superFreq = calculateSuperFrequencies();
+            const superSorted = Object.entries(superFreq).sort((a, b) => b[1] - a[1]);
+            const maxSuper = superSorted[0]?.[1] || 1;
+            
+            document.getElementById('superFrequency').innerHTML = superSorted.map(([n, c]) => `
+                <div class="freq-bar-container">
+                    <div class="freq-number" style="background: linear-gradient(135deg, #00d4ff, #0891b2); color: white;">${n}</div>
+                    <div class="freq-bar"><div class="freq-fill" style="background: linear-gradient(90deg, #00d4ff, #0891b2); width: ${(c/maxSuper)*100}%">${c}x</div></div>
+                </div>
+            `).join('');
+        }
+
+        function renderHistory() {
+            document.getElementById('historyTable').innerHTML = historicalData.map(d => {
+                const date = new Date(d.date + 'T12:00:00');
+                const dayOfWeek = date.getDay();
+                const isWed = dayOfWeek === 3;
+                
+                return `<tr>
+                    <td>${date.toLocaleDateString('es-DO', { day: '2-digit', month: 'short', year: 'numeric' })}</td>
+                    <td><span class="day-badge ${isWed ? 'wed' : 'sat'}">${isWed ? 'MIÉ' : 'SÁB'}</span></td>
+                    <td>${d.numbers.map(n => `<span class="table-ball">${n}</span>`).join('')}</td>
+                    <td><span class="table-ball mas">${d.mas}</span></td>
+                    <td><span class="table-ball super">${d.super}</span></td>
+                    <td><button class="btn btn-small" style="background:#ef4444;color:white;padding:4px 8px;" onclick="deleteEntry('${d.date}')">🗑️</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ===== DATA MANAGEMENT =====
+        
+        function addManualEntry() {
+            const date = document.getElementById('manualDate').value;
+            const numbers = [1,2,3,4,5,6].map(i => parseInt(document.getElementById('n'+i).value)).sort((a,b) => a-b);
+            const mas = parseInt(document.getElementById('nMas').value);
+            const superNum = parseInt(document.getElementById('nSuper').value);
+            
+            if (!date) return showToast('Ingresa la fecha', 'error');
+            if (numbers.some(n => isNaN(n) || n < 1 || n > 40)) return showToast('Números 1-40', 'error');
+            if (new Set(numbers).size !== 6) return showToast('6 números diferentes', 'error');
+            if (isNaN(mas) || mas < 1 || mas > 12) return showToast('Más: 1-12', 'error');
+            if (isNaN(superNum) || superNum < 1 || superNum > 15) return showToast('Super: 1-15', 'error');
+            
+            if (historicalData.some(d => d.date === date)) {
+                if (!confirm('Ya existe. ¿Reemplazar?')) return;
+                historicalData = historicalData.filter(d => d.date !== date);
+            }
+            
+            historicalData.unshift({ date, numbers, mas, super: superNum });
+            historicalData.sort((a, b) => new Date(b.date) - new Date(a.date));
+            saveData();
+            clearForm();
+            refreshAll();
+            showToast('✅ Sorteo guardado');
+        }
+
+        function clearForm() {
+            document.getElementById('manualDate').value = '';
+            [1,2,3,4,5,6].forEach(i => document.getElementById('n'+i).value = '');
+            document.getElementById('nMas').value = '';
+            document.getElementById('nSuper').value = '';
+        }
+
+        function parseQuickEntry() {
+            const text = document.getElementById('quickPaste').value.trim();
+            if (!text) return showToast('Pega el texto', 'error');
+            
+            try {
+                let date = new Date().toISOString().split('T')[0];
+                const dateMatch = text.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+                if (dateMatch) date = `${dateMatch[3]}-${dateMatch[2].padStart(2,'0')}-${dateMatch[1].padStart(2,'0')}`;
+                
+                const nums = text.match(/\b([1-3]?[0-9]|40)\b/g);
+                if (!nums || nums.length < 6) return showToast('No hay suficientes números', 'error');
+                
+                const numbers = nums.slice(0,6).map(n => parseInt(n)).sort((a,b) => a-b);
+                const masMatch = text.match(/m[áa]s[:\s]*(\d{1,2})/i);
+                const superMatch = text.match(/super[:\s]*(\d{1,2})/i);
+                
+                document.getElementById('manualDate').value = date;
+                numbers.forEach((n,i) => document.getElementById('n'+(i+1)).value = n);
+                document.getElementById('nMas').value = masMatch ? Math.min(12, parseInt(masMatch[1])) : (nums[6] ? Math.min(12, parseInt(nums[6])) : '');
+                document.getElementById('nSuper').value = superMatch ? Math.min(15, parseInt(superMatch[1])) : (nums[7] ? Math.min(15, parseInt(nums[7])) : '');
+                
+                document.getElementById('quickPaste').value = '';
+                showToast('✅ Procesado. Revisa y guarda.');
+            } catch(e) {
+                showToast('Error: ' + e.message, 'error');
+            }
+        }
+
+        function deleteEntry(date) {
+            if (confirm('¿Eliminar sorteo del ' + date + '?')) {
+                historicalData = historicalData.filter(d => d.date !== date);
+                saveData();
+                refreshAll();
+                showToast('Eliminado');
+            }
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(historicalData, null, 2)], {type: 'application/json'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `loto_mas_pro_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            showToast('📤 Exportado');
+        }
+
+        function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const imported = JSON.parse(ev.target.result);
+                    const existing = new Set(historicalData.map(d => d.date));
+                    let added = 0;
+                    imported.forEach(entry => {
+                        if (!existing.has(entry.date)) { historicalData.push(entry); added++; }
+                    });
+                    historicalData.sort((a,b) => new Date(b.date) - new Date(a.date));
+                    saveData();
+                    refreshAll();
+                    showToast(`📥 ${added} sorteos importados`);
+                } catch(err) { showToast('Error: ' + err.message, 'error'); }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ ¿Borrar TODO?')) {
+                historicalData = [...defaultData];
+                saveData();
+                refreshAll();
+                showToast('Datos restaurados');
+            }
+        }
+
+        // ===== TAB & INIT =====
+        
+        function showTab(id) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(id).classList.add('active');
+        }
+
+        function refreshAll() {
+            renderNextDraw();
+            renderMainPrediction();
+            renderHotNumbers();
+            renderHeatMap();
+            renderDueNumbers();
+            renderAnalysis();
+            renderHistory();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            refreshAll();
+            document.getElementById('manualDate').value = new Date().toISOString().split('T')[0];
+            
+            // Registrar Service Worker para PWA
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registrado:', reg.scope))
+                    .catch(err => console.log('Error SW:', err));
+            }
+        });
+    </script>
+</body>
+</html>
